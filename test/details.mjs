@@ -32,6 +32,10 @@ for (const [typed, want] of [['二丁目8-1', '2-8-1'], ['十丁目1', '10-1'], 
   await type('street', `西新宿${typed}`);
   check(`${typed} in English`, (await now())[4], `${want} Nishishinjuku`);
 }
+for (const [typed, want] of [['三丁目九番二号', '3-9-2'], ['2-8-1 301', '2-8-1'], ['2丁目8番1号 301号室', '2-8-1'], ['2丁目 8番 1号', '2-8-1'], ['サンハイツ', '']]) {
+  await type('street', '西新宿2-8-1'); await page.fill('[name=street]', `西新宿${typed}`); await page.waitForTimeout(100);
+  check(`pasting ${typed} never keeps the old number in English`, (await now())[4], `${want} Nishishinjuku`.trim());
+}
 await type('street', '西新宿2-8-1');
 if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, 'details-postal.png'), fullPage: true });
 await page.click('form > button'); await page.reload(); await page.waitForTimeout(250);

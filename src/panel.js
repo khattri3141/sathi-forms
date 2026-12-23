@@ -99,8 +99,10 @@
     go.disabled = !ready.length;
     go.addEventListener('click', (e) => {
       if (!e.isTrusted || dead()) return;
-      const done = `Filled ${ready.length}. Check them, then send the form yourself.`;
-      const filling = SF.fill(fields, new Map(ready.map(({ f, answer }) => [f, answer.value])));
+      const still = ready.filter(({ f }) => SF.canFill(f));
+      if (!still.length) { draw('The page changed. Check the list below, then press Fill again.'); return; }
+      const done = `Filled ${still.length}. Check them, then send the form yourself.`;
+      const filling = SF.fill(fields, new Map(still.map(({ f, answer }) => [f, answer.value])));
       draw(done);
       filling.then((copied) => { if (copied && document.getElementById(ID)) draw(`${done} The page also copied them into another section, often a delivery address. Check that before you send.`); });
     });

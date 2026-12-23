@@ -11,7 +11,7 @@ const shots = process.env.SHOTS;
 
 // A click on the toolbar icon can't be automated, so the test copy gets access to the local page instead.
 const ext = mkdtempSync(join(tmpdir(), 'sathi-forms-'));
-for (const f of ['src', 'data', 'manifest.json']) cpSync(join(root, f), join(ext, f), { recursive: true });
+for (const f of ['src', 'data', 'icons', 'manifest.json']) cpSync(join(root, f), join(ext, f), { recursive: true });
 const manifest = JSON.parse(readFileSync(join(ext, 'manifest.json'), 'utf8'));
 writeFileSync(join(ext, 'manifest.json'), JSON.stringify({ ...manifest, host_permissions: ['http://127.0.0.1/*'] }));
 

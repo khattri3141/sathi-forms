@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT);
 const root = join(import.meta.dirname, '..');
 const ext = mkdtempSync(join(tmpdir(), 'sathi-forms-'));
-for (const f of ['src', 'data', 'manifest.json']) cpSync(join(root, f), join(ext, f), { recursive: true });
+for (const f of ['src', 'data', 'icons', 'manifest.json']) cpSync(join(root, f), join(ext, f), { recursive: true });
 writeFileSync(join(ext, 'manifest.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(ext, 'manifest.json'), 'utf8')), host_permissions: ['http://127.0.0.1/*'] }));
 const server = createServer((q, s) => { s.setHeader('content-type', 'text/html; charset=utf-8'); s.end('<!doctype html><html lang="ja"><meta charset="utf-8"><title>t</title><form><p><label for="a">都道府県</label><input id="a"></p><p><label for="b">市区町村</label><input id="b"></p></form></html>'); }).listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));

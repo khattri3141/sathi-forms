@@ -11,16 +11,68 @@
 
   // A box the person can't see could be a trap that collects their details, so it is left out.
   const MIN = 8;
+  const meet = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
+  const tooSmall = (r) => r.right - r.left < MIN || r.bottom - r.top < MIN;
+  // "10px", "50%" -> pixels. Anything else (calc) is NaN, and every comparison with NaN is false.
+  const px = (s, whole) => (/^-?[\d.]+(e-?\d+)?(px|%)$/.test(s) ? parseFloat(s) * (s.endsWith('%') ? whole / 100 : 1) : NaN);
+
+  // What clip and clip-path leave of r, a part of the box b. null = nothing, or a shape we can't work out.
+  // moves = r is a box that scrolls, so its content can be brought to any place in it.
+  const cut = (s, b, r, moves) => {
+    const [w, h] = [b.right - b.left, b.bottom - b.top];
+    const old = /^(absolute|fixed)$/.test(s.position) && s.clip.match(/^rect\((.*)\)$/);
+    if (old) {
+      const [t, right, bottom, l] = old[1].split(/,\s*/).map((v, i) => (v === 'auto' ? [0, w, h, 0][i] : px(v)));
+      r = meet(r, { left: b.left + l, top: b.top + t, right: b.left + right, bottom: b.top + bottom });
+    }
+    if (s.clipPath === 'none') return r;
+    const [, shape, args] = s.clipPath.match(/^(\w+)\((.*?)\)/) ?? [];
+    if (shape === 'inset') {
+      const [t, right = t, bottom = t, l = right] = args.split(' round ')[0].split(' ');
+      return meet(r, { left: b.left + px(l, w), top: b.top + px(t, h), right: b.right - px(right, w), bottom: b.bottom - px(bottom, h) });
+    }
+    let inside;
+    if (shape === 'polygon') {
+      const p = args.replace(/^(evenodd|nonzero),\s*/, '').split(/,\s*/).map((v) => v.split(' ')).map(([x, y]) => [b.left + px(x, w), b.top + px(y, h)]);
+      if (p.flat().some(Number.isNaN)) return null;
+      inside = (x, y) => p.filter(([x1, y1], i) => { const [x2, y2] = p.at(i - 1); return y1 > y !== y2 > y && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1; }).length % 2 === 1;
+    } else if (shape === 'circle' || shape === 'ellipse') {
+      const [size, at = '50% 50%'] = args.split(/ ?at /);
+      const [cx, cy] = at.split(' ').map((v, i) => px(v, [w, h][i]));
+      const [rx, ry = rx] = shape === 'circle' ? [px(size, Math.hypot(w, h) / Math.SQRT2)] : size.split(' ').map((v, i) => px(v, [w, h][i]));
+      inside = (x, y) => ((x - b.left - cx) / rx) ** 2 + ((y - b.top - cy) / ry) ** 2 < 1;
+    } else return null;
+    // The middle of the box and of its four quarters.
+    const [x, y, dx, dy] = [(r.left + r.right) / 2, (r.top + r.bottom) / 2, (r.right - r.left) / 4, (r.bottom - r.top) / 4];
+    return [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]][moves ? 'some' : 'every'](([i, j]) => inside(x + i * dx, y + j * dy)) ? r : null;
+  };
+
   const visible = (el) => {
-    const r = el.getBoundingClientRect();
-    if (r.width < MIN || r.height < MIN || r.right + scrollX <= 0 || r.bottom + scrollY <= 0) return false;
-    if (r.left + scrollX >= Math.max(document.documentElement.scrollWidth, innerWidth)) return false;
+    const { left, top, right, bottom } = el.getBoundingClientRect();
+    let r = { left, top, right, bottom }; // the part that can be seen, perhaps after scrolling
+    if (tooSmall(r) || right + scrollX <= 0 || bottom + scrollY <= 0 || !el.checkVisibility()) return false;
+    if (left + scrollX >= Math.max(document.documentElement.scrollWidth, innerWidth)) return false;
+    let position = 'static';
+    let moves = false;
     for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
       const s = getComputedStyle(n);
-      if (s.visibility === 'hidden' && n === el) return false;
-      if (Number(s.opacity) < 0.1 || /^(inset\((5\d|[6-9]\d|100)(\.\d+)?%|circle\(0)/.test(s.clipPath) || /^rect\((0|1)px,? (0|1)px,? (0|1)px,? (0|1)px\)$/.test(s.clip)) return false;
+      if ((s.visibility === 'hidden' && n === el) || Number(s.opacity) < 0.1) return false;
+      if (s.display === 'contents') continue;
       const b = n.getBoundingClientRect();
-      if (s.overflow !== 'visible' && s.display !== 'contents' && s.display !== 'inline' && (b.width < MIN || b.height < MIN)) return false;
+      // A box placed with position: absolute is not cut by a parent it is not placed in.
+      const holds = position === 'static' || position === 'relative' || position === 'sticky' || s.transform !== 'none' || (position === 'absolute' && s.position !== 'static');
+      if (holds && n !== el && n !== document.body && s.display !== 'inline') {
+        for (const [from, to, how, scrolled, size, room] of [['left', 'right', s.overflowX, n.scrollLeft, n.scrollWidth, n.clientWidth], ['top', 'bottom', s.overflowY, n.scrollTop, n.scrollHeight, n.clientHeight]]) {
+          if (how === 'visible') continue;
+          // Anything inside a scrolling box can be brought into view, except what lies before its start.
+          const reach = /auto|scroll/.test(how) && size > room && r[to] + scrolled > b[from] + MIN && r[from] + scrolled < b[from] + size;
+          r = { ...r, ...(reach ? { [from]: b[from], [to]: b[to] } : { [from]: Math.max(r[from], b[from]), [to]: Math.min(r[to], b[to]) }) };
+          moves ||= reach;
+        }
+      }
+      if (holds) position = s.position;
+      r = cut(s, b, r, moves);
+      if (!r || !(r.right - r.left >= MIN && r.bottom - r.top >= MIN)) return false;
     }
     return true;
   };
@@ -71,7 +123,27 @@
     return SUB.test(before) ? before : '';
   };
 
-  const describe = (el, rows) => {
+  // The headings over a box, outermost first: "緊急連絡先" over 氏名 and 電話番号 means someone else's.
+  const readHeadings = () => [...document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role=heading], caption, th[colspan]')].flatMap((head) => {
+    const text = tidy(textOf(head));
+    if (!text || head.querySelector(CONTROL) || !head.checkVisibility()) return [];
+    let block = head;
+    while (block.parentElement && !block.parentElement.querySelector(CONTROL)) block = block.parentElement;
+    return [{ head, text, over: block.parentElement, level: Number(head.getAttribute('aria-level') ?? head.tagName.match(/^H(\d)$/)?.[1] ?? 7) }];
+  });
+  const sectionOf = (el, headings) => {
+    const open = [];
+    for (const h of headings) {
+      if (!h.over?.contains(el) || !(h.head.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+      while (open.length && open.at(-1).level >= h.level) open.pop();
+      open.push(h);
+    }
+    const legends = [];
+    for (let set = el.closest('fieldset'); set; set = set.parentElement?.closest('fieldset')) legends.unshift(tidy(textOf(set.querySelector(':scope > legend') ?? document.createTextNode(''))));
+    return [...open.map((h) => h.text), ...legends].filter(Boolean).join('\n');
+  };
+
+  const describe = (el, rows, headings) => {
     let sub = besideText(el);
     let label = '';
     const own = tidy(el.labels?.[0] ? textOf(el.labels[0]) : el.getAttribute('aria-label')
@@ -92,6 +164,7 @@
 
     return {
       el, sub, label: (label || rowText).slice(0, 80), hint: tidy(textOf(row)).slice(0, 200), row: rows.get(row),
+      section: sectionOf(el, headings), form: el.form,
       name: el.name, id: el.id, placeholder: el.placeholder ?? '', autocomplete: el.getAttribute('autocomplete') ?? '',
       type: el.type, maxLength: el.maxLength ?? -1,
       options: el.tagName === 'SELECT' ? [...el.options].map((o) => ({ value: o.value, text: o.text })) : null,
@@ -103,18 +176,19 @@
 
   SF.readPage = () => {
     const rows = new Map();
+    const headings = readHeadings();
     const radios = new Set();
     const found = [];
     for (const el of document.querySelectorAll(CONTROL)) {
       if (SKIP.has(el.type) || el.disabled || el.readOnly || !shown(el)) continue;
       if (el.closest('[role=search], #sathi-forms-panel')) continue;
-      if (el.type !== 'radio') { found.push(describe(el, rows)); continue; }
+      if (el.type !== 'radio') { found.push(describe(el, rows, headings)); continue; }
       const key = `${el.form?.id ?? ''}|${el.name}`;
       if (radios.has(key)) continue;
       radios.add(key);
       const group = [...document.querySelectorAll('input[type=radio]')].filter((r) => r.name === el.name && r.form === el.form);
       found.push({
-        ...describe(el, rows), sub: '', group,
+        ...describe(el, rows, headings), sub: '', group,
         options: group.map((r) => ({ value: r.value, text: tidy(r.labels?.[0] ? textOf(r.labels[0]) : r.nextSibling?.textContent) })),
       });
     }
@@ -141,7 +215,9 @@
   };
 
   // React and Vue only notice a value set through the element's own setter, followed by real events.
+  // A page can turn a box into a password box at any moment.
   SF.write = (f, value) => {
+    if (f.el.type !== f.type) return;
     if (f.group) {
       f.group.find((r) => r.value === value)?.click();
       return;
@@ -151,6 +227,9 @@
     for (const type of ['input', 'change', 'blur']) f.el.dispatchEvent(new Event(type, { bubbles: true }));
   };
 
+  // Still the empty box the panel described? The person may have typed in it since, or the page changed it.
+  SF.canFill = (f) => f.el.isConnected && f.el.type === f.type && !f.el.disabled && !f.el.readOnly && shown(f.el) && SF.isEmpty(f);
+
   // Shops keep a closed "send to another address" section and copy into it each box that changes. Boxes that were already
   // filled never arrive, and a slow postal code lookup replaces an address with only the town. Either way the shop gets
   // half an address, so tell the page about the filled boxes too, and put back what a lookup changes in the next seconds.
@@ -159,25 +238,31 @@
     const delivery = new Set(fields.filter((f) => f.delivery).map((f) => f.el));
     const boxes = [...document.querySelectorAll(CONTROL)].filter((el) => !['password', 'radio', ...SKIP].includes(el.type) && (!shown(el) || delivery.has(el)));
     const values = () => boxes.map((el) => el.value);
+    const atStart = new Map(boxes.map((el) => [el, SF.isEmpty({ el }) ? '' : el.value]));
     const copies = new Map(); // other box -> { from: the field it copies, value }
     const follow = (f, act) => {
       const before = values();
       act();
-      boxes.forEach((el, i) => { if (el.value !== before[i]) copies.set(el, { from: f, value: el.value, was: copies.get(el)?.was ?? before[i] }); });
+      boxes.forEach((el, i) => { if (el.value !== before[i]) copies.set(el, { from: f, value: el.value, was: atStart.get(el) }); });
     };
     const text = fields.filter((f) => !f.group);
     const touched = new Set();
     const onInput = (e) => { if (e.isTrusted) touched.add(e.target); };
     document.addEventListener('input', onInput, true);
 
-    for (const [f, value] of answers) follow(f, () => SF.write(f, value));
+    // What each box must still say after the page's own scripts are done, the address the person typed before included.
+    const held = new Map(text.filter((f) => !f.delivery && ADDRESSEE.has(f.kind) && !SF.isEmpty(f)).map((f) => [f, f.el.value]));
+    for (const [f, value] of answers) {
+      if (!shown(f.el)) continue;
+      follow(f, () => SF.write(f, value));
+      if (!f.group) held.set(f, f.el.value);
+    }
     // Only on a page that copies, and only when it had no other address there.
-    const again = (f) => follow(f, () => SF.write(f, f.el.value));
+    const again = (f) => f.group || follow(f, () => SF.write(f, f.el.value));
     if (copies.size && [...copies.values()].every((c) => !c.was)) {
       for (const f of text) if (!answers.has(f) && !f.delivery && ADDRESSEE.has(f.kind) && f.el.value) again(f);
     }
 
-    const held = new Map([...answers.keys()].filter((f) => !f.group).map((f) => [f, f.el.value]));
     for (let i = 0; i < 15; i++) {
       await new Promise((r) => setTimeout(r, 100));
       for (const [f, value] of held) {

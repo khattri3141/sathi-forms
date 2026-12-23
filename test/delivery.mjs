@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT);
 const root = join(import.meta.dirname, '..');
 const ext = mkdtempSync(join(tmpdir(), 'sathi-forms-'));
-for (const f of ['src', 'data', 'manifest.json']) cpSync(join(root, f), join(ext, f), { recursive: true });
+for (const f of ['src', 'data', 'icons', 'manifest.json']) cpSync(join(root, f), join(ext, f), { recursive: true });
 writeFileSync(join(ext, 'manifest.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(ext, 'manifest.json'), 'utf8')), host_permissions: ['http://127.0.0.1/*'] }));
 const server = createServer((q, s) => { s.setHeader('content-type', 'text/html; charset=utf-8'); s.end(readFileSync(join(root, 'test/forms/order-with-delivery.html'))); }).listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));
@@ -41,6 +41,7 @@ const run = async (query, during) => {
 };
 const whole = (r) => JSON.stringify(r.send) === JSON.stringify(['SHARMASITA', '2730005', '千葉県', '船橋市本町1-2-3', '090-1234-5678']);
 
+const [preset, own, atOnce] = [await run('?set=ZIP&nolookup&preset'), await run('?own&ownlookup&nolookup'), await run('?atonce&nolookup')];
 const [all, some, both, open, confused, typed] = [await run(''), await run('?set=ADDR1&nolookup'), await run('?set=ZIP,ADDR1&nolookup'), await run('?open'), await run('?open&copies'),
   await run('?typed', async (p) => { await p.waitForTimeout(300); await p.fill('#ADDR2', ''); await p.click('#ADDR2'); await p.keyboard.type('X9'); })];
 check('empty page: the delivery section keeps the block number after the slow lookup', whole(all), all.send);
@@ -52,5 +53,8 @@ check('open delivery section: the orderer is still filled', open.boxes.ADDR2 ===
 check('open delivery section: the panel says what it is for', /different address/.test(open.list), open.list.slice(0, 200));
 check('open, but the page still copies: the block number is kept there too', whole(confused), confused.send);
 check('what the person types right after Fill is not overwritten', typed.boxes.ADDR2 === 'X9', typed.boxes.ADDR2);
+check('a prefecture the shop chose in advance does not stop the copy', whole(preset), preset.send);
+check('an address the person typed before keeps its block number', own.boxes.ADDR2 === '船橋市宮本7-8-9', own.boxes.ADDR2);
+check('an address cut short by the page at once is put back', atOnce.boxes.ADDR2 === '船橋市本町1-2-3', atOnce.boxes.ADDR2);
 await ctx.close(); server.close();
 process.exit(bad ? 1 : 0);

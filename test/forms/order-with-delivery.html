@@ -38,6 +38,12 @@
   const before = { ZIP: '2730005', ADDR1: '千葉県' };
   for (const id of (query.get('set') ?? '').split(',').filter(Boolean)) $(id).value = before[id];
   if (query.has('open')) $('send').style.display = 'block';
+  if (query.has('own')) $('ADDR2').value = '船橋市宮本7-8-9';
+  if (query.has('preset')) $('SEND_ADDR1').options[1].defaultSelected = true;
+  // Some shops look up the person's own address too: later, or at once.
+  const town = () => { $('ADDR2').value = '船橋市本町'; };
+  if (query.has('ownlookup')) $('ZIP').addEventListener('input', () => setTimeout(town, 700));
+  if (query.has('atonce')) $('TEL').addEventListener('input', town);
   const closed = () => $('send').style.display === 'none' || query.has('copies');
   const lookUp = () => setTimeout(() => { $('SEND_ADDR1').value = '千葉県'; $('SEND_ADDR2').value = '船橋市本町'; $('SEND_ADDR3').value = ''; }, 700);
   for (const id of ['L_NAME', 'F_NAME', 'ZIP', 'ADDR1', 'ADDR2', 'ADDR3', 'TEL']) $(id).addEventListener('input', () => {

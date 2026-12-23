@@ -30,6 +30,7 @@
     securityCode: ['Card security code', 'The short number on the card. We never fill this.'],
     residenceCard: ['Residence card (在留カード)', 'About your residence card. Check who is asking. We never fill this.'],
     bankAccount: ['Bank account number or PIN', 'We never fill this.'],
+    holderName: ['Name on the card or bank account', 'We never fill this.'],
     password: ['Password', 'We never fill or read this.'],
     unknown: ['Not sure', 'We do not recognise this box, so we leave it alone.'],
   };

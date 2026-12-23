@@ -113,8 +113,8 @@
         if (!p.phone) return { missing: 'phone' };
         const parts = C.phoneParts(p.phone);
         if (f.format.international && !f.parts) return parts ? `+81-${parts.join('-').replace(/^0/, '')}` : { problem: 'This box wants the country code: +81, then your number without the first 0.' };
-        if (f.parts === 3) return parts ? parts[f.part] : { problem: 'This form splits the number into 3 boxes. Save your number with hyphens, for example 0480-12-3456.' };
-        if (f.format.hyphen) return parts ? parts.join('-') : { problem: 'This box wants hyphens. Save your number with hyphens, for example 0480-12-3456.' };
+        if (f.parts === 3) return parts ? parts[f.part] : { problem: 'This form splits the number into 3 boxes. Save your number with hyphens, for example 0470-12-3456.' };
+        if (f.format.hyphen) return parts ? parts.join('-') : { problem: 'This box wants hyphens. Save your number with hyphens, for example 0470-12-3456.' };
         return C.digits(p.phone);
       }
       case 'birth': return p.birth ? birthPart(f, p.birth) : { missing: 'birth' };
@@ -123,7 +123,7 @@
     }
   };
 
-  const kana = (f, s) => C[f.format.script === 'hiragana' ? 'hiragana' : f.format.script === 'halfKana' ? 'halfKana' : 'katakana'](s);
+  const kana = (f, s) => C[f.format.script === 'hiragana' ? 'hiragana' : f.format.script === 'halfKana' ? 'halfKana' : 'katakana'](s).replace(/　/g, f.format.halfSpace ? ' ' : '　');
 
   const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   const inEnglish = (s) => (C.PREFECTURES[s] ?? s).toLowerCase().replace(/-(to|fu|ken|do)$| prefecture$/, '');

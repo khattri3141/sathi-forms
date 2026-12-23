@@ -16,16 +16,16 @@ const lookUp = async (code) => {
   });
 };
 
-// 2丁目8番1号, 二丁目8-1 -> 2-8-1. Anything else in there (a building name) -> null.
+// 2丁目8番1号, 二丁目8-1 -> 2-8-1. Stops at anything else (a building name or room).
 const KANJI = '〇一二三四五六七八九';
 const number = (s) => {
   const [tens, ones] = s.includes('十') ? s.split('十') : ['〇', s];
   return (tens ? KANJI.indexOf(tens) : 1) * 10 + (ones ? KANJI.indexOf(ones) : 0);
 };
 const block = (s) => {
-  const t = s.normalize('NFKC').replace(/\s/g, '').replace(/([一二三四五六七八九十]+)(?=丁目)/g, (n) => number(n))
+  const t = s.normalize('NFKC').replace(/(\d)\s+(?=\d)/g, '$1|').replace(/\s/g, '').replace(/号(?!の\d).*$/, '').replace(/([一二三四五六七八九十]+)(?=丁目|番|号|$)/g, (n) => number(n))
     .replace(/丁目|番地の?|番|号|の|[‐‑–—―−ー]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-  return /^[\d-]*$/.test(t) ? t : null;
+  return t.match(/^[\d-]*/)[0].replace(/-$/, '');
 };
 
 let place = null; // the postal code's address that is in the boxes now
@@ -36,8 +36,7 @@ const text = (name) => box[name].value.trim();
 const holds = (name, p) => Boolean(p?.[name]) && (name === 'street' ? text(name).startsWith(p.street) : name === 'streetEn' ? text(name).endsWith(p.streetEn) : text(name) === p[name]);
 const blockToEnglish = () => {
   if (!holds('street', place) || !(holds('streetEn', place) || !text('streetEn'))) return;
-  const n = block(text('street').slice(place.street.length));
-  if (n !== null) box.streetEn.value = `${n} ${place.streetEn}`.trim();
+  box.streetEn.value = `${block(text('street').slice(place.street.length))} ${place.streetEn}`.trim();
 };
 // All of the address or none of it: half an old address and half a new one is worse than an empty box.
 const fits = (next) => ADDRESS.every((name) => !text(name) || !next[name] || holds(name, place) || holds(name, next));

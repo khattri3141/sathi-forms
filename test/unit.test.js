@@ -101,3 +101,29 @@ test('block number and building in one box', () => {
   assert.equal(one({ label: '番地・建物名' }, en).value, '本町1-2-3 サンハイツ201');
   assert.equal(one({ label: '建物名・部屋番号' }, en).value, 'サンハイツ201');
 });
+test('the name on a card or a bank account is never filled', () => {
+  for (const label of ['カード名義', 'カード名義（カナ）', 'カード名義人', '口座名義（カナ）', '口座名義人', 'Name on card', 'Cardholder name', 'Account holder name']) assert.equal(one({ label }, en), null, label);
+  assert.equal(one({ label: 'お名前', autocomplete: 'cc-name' }), null);
+});
+test('the reading of something else is not the reading of a name', () => {
+  for (const label of ['銀行名（カナ）', '支店名（カナ）', '学校名（フリガナ）', '建物名（カナ）', '住所（フリガナ）', '市区町村（カナ）', '会社名（フリガナ）']) assert.equal(one({ label }, en), null, label);
+  for (const [label, want] of [['お名前（フリガナ）', 'シャルマ　シタ　デヴィ'], ['名（カナ）', 'シタ　デヴィ'], ['姓（カナ）', 'シャルマ'], ['姓名（カナ）', 'シャルマ　シタ　デヴィ'], ['氏名カナ', 'シャルマ　シタ　デヴィ']]) assert.equal(one({ label }).value, want, label);
+});
+test('a heading about someone else covers the boxes under it', () => {
+  for (const section of ['緊急連絡先', '■ 緊急連絡先', '連帯保証人', '保護者の方', 'ご紹介者情報', 'Emergency contact']) assert.equal(one({ label: '氏名', section }), null, section);
+  for (const section of ['保証人なしで申し込む', 'お客様情報', '緊急連絡先は不要です', '']) assert.equal(one({ label: '氏名', section }).value, 'SHARMA SITA DEVI', section);
+});
+test('two forms on one page do not share their address boxes', () => {
+  const [a, b] = [{}, {}];
+  const [whole] = classify([['住所', a], ['都道府県', b], ['市区町村', b], ['建物名', b]].map(([label, form]) => ({ label, form, options: null, maxLength: -1 })));
+  assert.equal(valueFor(whole, en).value, '千葉県船橋市本町1-2-3 サンハイツ201');
+});
+test('address_city under one address heading is only the city', () => {
+  assert.equal(one({ label: '住所', name: 'address_city', placeholder: '市区町村' }).value, '船橋市');
+  assert.equal(one({ label: '住所', name: 'address1', placeholder: '市区町村・番地' }).value, '千葉県船橋市本町1-2-3');
+});
+test('a half-width space between the names when the page asks for it', () => {
+  assert.equal(one({ label: 'フリガナ（姓と名の間に半角スペース）' }).value, 'シャルマ シタ デヴィ');
+  assert.equal(one({ label: 'フリガナ（全角、半角スペース不可）' }).value, 'シャルマ　シタ　デヴィ');
+  assert.equal(one({ label: 'お名前（姓と名の間に半角スペース）' }).value, 'SHARMA SITA DEVI');
+});
