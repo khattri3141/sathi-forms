@@ -1,0 +1,7 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>町名と番地が別</title>
+<form onsubmit="window.submitted=true;return false"><table><tr><th>ご住所</th><td>
+<p>都道府県 <select name="a1" data-expect="prefecture" data-want="千葉県"><option value="">--選択--</option><option>千葉県</option></select></p>
+<p>市区郡 <input name="a2" data-expect="city" data-want="船橋市"></p>
+<p>町名 <input name="a3" data-expect="street" data-want="本町"></p>
+<p>字名・番地以降 <input name="a4" data-expect="street" data-want="1-2-3 サンハイツ201"></p>
+</td></tr></table></form></html>

@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tenant application</title>
+<form onsubmit="window.submitted=true;return false">
+<p><label for="a">Full name *</label> <input id="a" name="applicant" data-expect="fullName" data-want="SITA DEVI SHARMA"></p>
+<p><label for="b">First name</label> <input id="b" name="fname" data-expect="firstName" data-want="SITA DEVI"></p>
+<p><label for="c">Last name</label> <input id="c" name="lname" data-expect="lastName" data-want="SHARMA"></p>
+<p><label for="n">Name in katakana (half-width)</label> <input id="n" name="kn" data-expect="fullKana" data-want="ｼｬﾙﾏ ｼﾀﾃﾞｳﾞｨ"></p>
+<p><label for="d">Email address</label> <input id="d" name="mail1" type="email" data-expect="email" data-want="sita@example.com"></p>
+<p><label for="e">Phone number</label> <input id="e" name="ph" data-expect="phone" data-want="09012345678"></p>
+<p><label for="f">Date of birth</label> <input id="f" name="dob" placeholder="DD/MM/YYYY" data-expect="birth" data-want="02/04/1998"></p>
+<fieldset><legend>Date of birth</legend>
+<label for="f1">Day</label> <input id="f1" size="2" data-expect="birth" data-want="2">
+<label for="f2">Month</label> <select id="f2" data-expect="birth" data-want="April"><option value="">Month</option><option value="3">March</option><option value="4">April</option></select>
+<label for="f3">Year</label> <input id="f3" size="4" data-expect="birth" data-want="1998"></fieldset>
+<p><label for="g">Nationality</label> <select id="g" name="nat" data-expect="nationality" data-want="Nepal"><option value="">Select</option><option>India</option><option>Nepal</option></select></p>
+<p><label for="g2">Country of citizenship / nationality</label> <input id="g2" name="nat2" data-expect="nationality" data-want="Nepal"></p>
+<p><label for="h">Prefecture</label> <select id="h" name="pf" data-expect="prefecture" data-want="Chiba"><option value="">Select</option><option>Chiba</option><option>Tokyo</option></select></p>
+<p><label for="i">City</label> <input id="i" name="ct" data-expect="city" data-want="Funabashi-shi"></p>
+<p><label for="j">Street address</label> <input id="j" name="ad1" data-expect="street" data-want="1-2-3 Honcho"></p>
+<p><label for="j2">Building and room</label> <input id="j2" name="ad2" data-expect="building" data-want="201 Sun Heights"></p>
+<p><label for="k">Postal code</label> <input id="k" name="zipcode" placeholder="123-4567" data-expect="postal" data-want="273-0005"></p>
+<p><label for="l">Passport number</label> <input id="l" name="ppn" data-expect="unknown" data-want=""></p>
+<button>Send</button></form></html>

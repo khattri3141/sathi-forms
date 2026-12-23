@@ -1,0 +1,14 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>フォームサービスの形</title>
+<form onsubmit="window.submitted=true;return false">
+<div><div>お名前</div><div><div><label for="s1">名前の姓</label><input id="s1" autocomplete="family-name" placeholder="姓" data-expect="lastName" data-want="SHARMA"></div><div><label for="s2">名前の名</label><input id="s2" autocomplete="given-name" placeholder="名" data-expect="firstName" data-want="SITA DEVI"></div></div></div>
+<div><div>ふりがな</div><div><div><label for="s3">名前の姓</label><input id="s3" autocomplete="family-name" placeholder="姓" data-expect="lastKana" data-want="しゃるま"></div><div><label for="s4">名前の名</label><input id="s4" autocomplete="given-name" placeholder="名" data-expect="firstKana" data-want="したでゔぃ"></div></div></div>
+<div><div>連絡先</div><div><label for="s5">連絡先の市外局番</label><input id="s5" type="tel" maxlength="4" data-expect="phone" data-want="090">-<label for="s6">連絡先の市内局番</label><input id="s6" type="tel" maxlength="4" data-expect="phone" data-want="1234">-<label for="s7">連絡先の加入者番号</label><input id="s7" type="tel" maxlength="4" data-expect="phone" data-want="5678"></div></div>
+<div><div>メールアドレス(確認用)</div><div><input id="s8" size="8" data-expect="emailConfirm" data-want="sita">＠<input id="s9" size="9" data-expect="emailConfirm" data-want="example.com"></div></div>
+<div><div>名前(ふりがな)</div><div><input id="s10" placeholder="山田 太郎（ふりがな）" data-expect="unknown" data-want=""></div></div>
+<div><div>TEL</div><div><input id="s11" placeholder="xxx-xxxx-xxxx" data-expect="phone" data-want="090-1234-5678"></div></div>
+<div><div>郵便番号</div><div>〒<input id="s12" data-expect="postal" data-want="273-0005"> 半角（例：123-4567）</div></div>
+<div><div>生年月日</div><div><select id="s13" data-expect="birth" data-want="1998"><option>----</option><option>1998</option><option selected>2000</option></select>年<select id="s14" data-expect="birth" data-want="04"><option>--</option><option>03</option><option>04</option></select>月<select id="s15" data-expect="birth" data-want="02"><option>--</option><option>01</option><option>02</option></select>日</div></div>
+<div><div>住所（市区町村、丁目・番地）</div><div><input id="s16" data-expect="address" data-want="千葉県船橋市本町1-2-3"></div></div>
+<div><div>住所（ビル名）</div><div><input id="s17" data-expect="building" data-want="サンハイツ201"></div></div>
+<div><div>交通手段の有無</div><div><label class="invalid"><input type="radio" name="s18" data-expect="unknown">有</label> <label class="invalid"><input type="radio" name="s18">無</label></div></div>
+</form></html>

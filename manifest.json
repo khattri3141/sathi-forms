@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Sathi Forms: Japanese forms in English",
+  "short_name": "Sathi Forms",
+  "version": "0.1.0",
+  "description": "Explains any Japanese web form in English, fills it in the format it wants, and explains the error messages.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": { "default_title": "Explain this form" },
+  "background": { "service_worker": "src/background.js" },
+  "options_ui": { "page": "src/details.html", "open_in_tab": true }
+}

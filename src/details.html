@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>My details - Sathi Forms</title>
+<style>
+  body { margin: 0; background: #f4f6f8; color: #1b2430; font: 16px/1.5 system-ui, "Segoe UI", "Noto Sans JP", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 6px; } h2 { font-size: 18px; margin: 0 0 14px; }
+  p { margin: 0 0 24px; color: #48525f; }
+  section { background: #fff; border: 1px solid #dfe4ea; border-radius: 14px; padding: 22px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  h2, .wide { grid-column: 1 / -1; }
+  label { font-size: 14px; font-weight: 600; } small { display: block; font-weight: 400; color: #5b6675; }
+  input, select { box-sizing: border-box; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 12px; border: 1px solid #bcc5d0; border-radius: 9px; font: inherit; background: #fff; }
+  input:focus, select:focus { outline: 2px solid #1d5fa8; border-color: transparent; }
+  button { min-height: 46px; padding: 0 26px; border: 0; border-radius: 10px; background: #c8321e; color: #fff; font: 650 16px/1 inherit; font-family: inherit; cursor: pointer; }
+  .find { display: flex; align-items: flex-end; gap: 10px; } .find label { flex: 1; } #find { min-height: 44px; background: #1d5fa8; white-space: nowrap; }
+  #found { color: #0b6b4f; font-size: 14px; } #found.need { color: #9a4b00; } #found:empty, [hidden] { display: none; }
+  output { margin-left: 14px; color: #0b6b4f; }
+  @media (max-width: 560px) { section { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <h1>My details</h1>
+  <p>Fill this in once. It is saved in this browser only and never sent to us. Leave out anything you don't want to save. It is not locked with a password: anyone who can use your computer account can read it, so don't use this on a shared computer.</p>
+  <form>
+    <section><h2>Name</h2>
+      <label>Family name<small>As on your residence card</small><input name="lastName" autocomplete="family-name"></label>
+      <label>Given name<small>With middle names, as on your card</small><input name="firstName" autocomplete="given-name"></label>
+      <label>Family name in katakana<small>The same spelling your bank or city hall uses</small><input name="lastKana" lang="ja"></label>
+      <label>Given name in katakana<small>The same spelling your bank or city hall uses</small><input name="firstKana" lang="ja"></label>
+      <label class="wide">Name in English letters<small>As in your passport</small><input name="romaji"></label>
+    </section>
+    <section><h2>Contact</h2>
+      <label>Email<input name="email" type="email" autocomplete="email"></label>
+      <label>Phone<small>With hyphens, for example 090-1234-5678</small><input name="phone" type="tel" autocomplete="tel"></label>
+    </section>
+    <section><h2>Address in Japanese</h2>
+      <div class="wide find"><label>Postal code<small>We fill in the address for you, in Japanese and in English</small><input name="postal" inputmode="numeric" placeholder="123-4567"></label><button type="button" id="find">Find address</button></div>
+      <small id="found" class="wide" role="status"></small>
+      <label class="wide" hidden>This postal code covers several places. Which is yours?<select id="places"></select></label>
+      <label>Prefecture<input name="prefecture" lang="ja" placeholder="東京都"></label>
+      <label>City or ward<input name="city" lang="ja" placeholder="新宿区"></label>
+      <label class="wide">Area and block number<input name="street" lang="ja" placeholder="西新宿2-8-1"></label>
+      <label class="wide">Building and room<input name="building" lang="ja"></label>
+    </section>
+    <section><h2>Address in English letters<small>For forms in English. Filled from your postal code and block number. Change it if you spell it differently.</small></h2>
+      <label>City or ward<input name="cityEn" placeholder="Shinjuku-ku"></label>
+      <label>Block number and area<input name="streetEn" placeholder="2-8-1 Nishi-Shinjuku"></label>
+      <label class="wide">Building and room<input name="buildingEn"></label>
+    </section>
+    <section><h2>About you</h2>
+      <label>Date of birth<input name="birth" type="date"></label>
+      <label>Gender<select name="gender"><option value="">Not saved</option><option value="male">Male</option><option value="female">Female</option></select></label>
+      <label class="wide">Nationality in Japanese<input name="nationality" lang="ja" placeholder="ネパール"></label>
+    </section>
+    <button>Save</button><output></output>
+  </form>
+</main>
+<script src="details.js"></script>
+</html>

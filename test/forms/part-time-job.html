@@ -1,0 +1,17 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>アルバイト応募</title>
+<style>body{font:15px sans-serif;margin:30px;max-width:700px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:10px;text-align:left}th{background:#f3f3f3;width:170px}.error{color:#d00;font-size:13px}input{padding:6px}</style>
+<h1>アルバイト応募フォーム</h1>
+<form onsubmit="window.submitted=true;return false">
+<table>
+<tr><th>氏名 <span>必須</span></th><td>姓 <input name="n1" size="10" data-expect="lastName"> 名 <input name="n2" size="10" data-expect="firstName"></td></tr>
+<tr><th>フリガナ <span>必須</span></th><td>セイ <input name="k1" size="10" data-expect="lastKana"> メイ <input name="k2" size="10" data-expect="firstKana"><p class="error" data-error>全角カタカナで入力してください</p></td></tr>
+<tr><th>生年月日</th><td><select name="y" data-expect="birth"><option value="">--</option><option>1997</option><option>1998</option><option>1999</option></select>年 <select name="m" data-expect="birth"><option value="">--</option><option>3</option><option>4</option><option>11</option></select>月 <select name="d" data-expect="birth"><option value="">--</option><option>1</option><option>2</option><option>12</option></select>日</td></tr>
+<tr><th>性別</th><td><label><input type="radio" name="g" value="1" data-expect="gender">男性</label> <label><input type="radio" name="g" value="2">女性</label></td></tr>
+<tr><th>郵便番号</th><td>〒 <input name="z1" size="4" maxlength="3" data-expect="postal"> - <input name="z2" size="5" maxlength="4" data-expect="postal"></td></tr>
+<tr><th>都道府県</th><td><select name="p" data-expect="prefecture"><option value="">選択してください</option><option value="12">千葉県</option><option value="13">東京都</option></select></td></tr>
+<tr><th>市区町村・番地</th><td><input name="a1" size="40" data-expect="address"></td></tr>
+<tr><th>建物名・部屋番号</th><td><input name="a2" size="40" data-expect="building"></td></tr>
+<tr><th>電話番号 <span>必須</span></th><td><input name="t1" size="4" data-expect="phone"> - <input name="t2" size="4" data-expect="phone"> - <input name="t3" size="4" data-expect="phone"><p class="error" data-error>電話番号は必須です</p></td></tr>
+<tr><th>メールアドレス</th><td><input type="email" name="mail" data-expect="email"></td></tr>
+<tr><th>志望動機</th><td><textarea name="why" data-expect="unknown"></textarea></td></tr>
+</table><p><button>応募する</button></p></form></html>

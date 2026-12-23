@@ -1,0 +1,14 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>口座開設</title>
+<form onsubmit="window.submitted=true;return false">
+<dl>
+<dt>お名前（全角）</dt><dd><input name="nm" data-expect="fullName"></dd>
+<dt>お名前カナ（半角カナ）</dt><dd><input name="nmk" placeholder="ﾔﾏﾀﾞ ﾀﾛｳ" data-expect="fullKana"></dd>
+<dt>生年月日</dt><dd><select name="era" data-expect="birth"><option value="">元号</option><option value="S">昭和</option><option value="H">平成</option><option value="R">令和</option></select><input name="ey" size="3" data-expect="birth">年<input name="em" size="3" data-expect="birth">月<input name="ed" size="3" data-expect="birth">日</dd>
+<dt>国籍</dt><dd><input name="nat" data-expect="nationality"></dd>
+<dt>郵便番号（ハイフンなし）</dt><dd><input name="zip" maxlength="7" data-expect="postal"></dd>
+<dt>ご住所（全角）</dt><dd><input name="adr" size="60" data-expect="address"></dd>
+<dt>携帯電話番号（ハイフンなし・半角数字）</dt><dd><input type="tel" name="mob" data-expect="phone"></dd>
+<dt>個人番号（マイナンバー）</dt><dd><input name="kojin" maxlength="12" data-expect="myNumber"></dd>
+<dt>在留カード番号</dt><dd><input name="rc" data-expect="residenceCard"></dd>
+<dt>暗証番号</dt><dd><input type="password" name="pin" data-expect="password"></dd>
+</dl><button>次へ</button></form></html>

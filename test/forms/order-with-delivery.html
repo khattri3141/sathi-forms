@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><title>ご注文情報入力</title>
+<!-- A shop's order page. While the delivery section is closed, the page copies each orderer box the person changes into it,
+     and its slow postal code lookup then writes only the town there. ?set = boxes the shop filled in before, ?open = section open,
+     ?copies = the page copies into it even then. -->
+<form id="f">
+  <table>
+    <tr><th>氏名（漢字）</th><td>
+      <div><div style="display:none">担当者名</div><input name="L_NAME" id="L_NAME" placeholder="(株)山田 山田" data-expect="lastName" data-want="SHARMA"></div>
+      <div><input name="F_NAME" id="F_NAME" placeholder="太郎" data-expect="firstName" data-want="SITA DEVI"></div>
+      <span>※領収書に会社名の記載をご希望の場合は、こちらにご入力ください。</span></td></tr>
+    <tr><th>氏名（カナ）</th><td>
+      <div><div style="display:none">担当者名</div><input name="L_KANA" id="L_KANA" placeholder="ヤマダ" data-expect="lastKana" data-want="シャルマ"></div>
+      <div><input name="F_KANA" id="F_KANA" placeholder="タロウ" data-expect="firstKana" data-want="シタデヴィ"></div></td></tr>
+    <tr><th>郵便番号</th><td><input name="ZIP" id="ZIP" placeholder="1234567" maxlength="15" data-expect="postal" data-want="2730005"><br><span>※半角英数字で入力してください。</span></td></tr>
+    <tr><th>都道府県</th><td><select name="ADDR1" id="ADDR1" data-expect="prefecture" data-want="千葉県"><option value="">都道府県を選択してください</option><option>北海道</option><option>千葉県</option><option>東京都</option></select></td></tr>
+    <tr><th>市区町村・番地</th><td><input name="ADDR2" id="ADDR2" placeholder="例：○○市○○町1-2-3" data-expect="address" data-want="船橋市本町1-2-3"></td></tr>
+    <tr><th>ビル・マンション名</th><td><input name="ADDR3" id="ADDR3" placeholder="例：○○ビル101" data-expect="building" data-want="サンハイツ201"></td></tr>
+    <tr><th>電話番号</th><td><input name="TEL" id="TEL" placeholder="例：03-1234-5678" data-expect="phone" data-want="090-1234-5678"></td></tr>
+  </table>
+  <h3>別のお届け先を指定する場合はこちら</h3>
+  <div id="send" style="display:none">
+    <table>
+      <tr><th>送付先宛名</th><td><input name="SEND_L_NAME" id="SEND_L_NAME"></td></tr>
+      <tr><th>郵便番号</th><td><input name="SEND_ZIP" id="SEND_ZIP" placeholder="1234567"></td></tr>
+      <tr><th>都道府県</th><td><select name="SEND_ADDR1" id="SEND_ADDR1"><option value="">都道府県を選択してください</option><option>北海道</option><option>千葉県</option><option>東京都</option></select></td></tr>
+      <tr><th>市区町村・番地</th><td><input name="SEND_ADDR2" id="SEND_ADDR2" placeholder="例：○○市○○町1-2-3"></td></tr>
+      <tr><th>ビル・マンション名</th><td><input name="SEND_ADDR3" id="SEND_ADDR3"></td></tr>
+      <tr><th>電話番号</th><td><input name="SEND_TEL" id="SEND_TEL"></td></tr>
+    </table>
+  </div>
+  <button>確認する</button>
+</form>
+<script>
+  const $ = (id) => document.getElementById(id);
+  $('f').addEventListener('submit', (e) => { e.preventDefault(); window.submitted = true; });
+  const query = new URLSearchParams(location.search);
+  const before = { ZIP: '2730005', ADDR1: '千葉県' };
+  for (const id of (query.get('set') ?? '').split(',').filter(Boolean)) $(id).value = before[id];
+  if (query.has('open')) $('send').style.display = 'block';
+  const closed = () => $('send').style.display === 'none' || query.has('copies');
+  const lookUp = () => setTimeout(() => { $('SEND_ADDR1').value = '千葉県'; $('SEND_ADDR2').value = '船橋市本町'; $('SEND_ADDR3').value = ''; }, 700);
+  for (const id of ['L_NAME', 'F_NAME', 'ZIP', 'ADDR1', 'ADDR2', 'ADDR3', 'TEL']) $(id).addEventListener('input', () => {
+    if (!closed()) return;
+    if (/NAME/.test(id)) $('SEND_L_NAME').value = $('L_NAME').value + $('F_NAME').value;
+    else $(`SEND_${id}`).value = $(id).value;
+    if (id === 'ZIP' && $('ZIP').value.length === 7 && !query.has('nolookup')) lookUp();
+  });
+</script>
+</html>

@@ -1,0 +1,10 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>実際のフォームで見つけた形</title>
+<!-- Shapes that went wrong on saved copies of real forms, 2026-12-23. -->
+<form onsubmit="window.submitted=true;return false">
+<div role="listitem"><div><span>生年月日</span> <span>*</span></div><div><div>日付</div><input type="date" name="g1" data-expect="birth" data-want="1998-04-02"></div></div>
+<div role="listitem"><div><span>住所</span> <span>*</span></div><div><div>回答を入力</div><textarea name="g2" data-expect="address" data-want="千葉県船橋市本町1-2-3 サンハイツ201"></textarea></div></div>
+<div role="listitem"><div><span>性別</span> <span>*</span></div><div><div>回答を入力</div><input name="g3" data-expect="gender" data-want="女性"></div></div>
+<dl><dt>フリガナ 必須</dt><dd><div><span>シメイ</span><input name="k1" placeholder="例）ヤマダ　タロウ" data-expect="fullKana" data-want="シャルマ　シタデヴィ"></div></dd></dl>
+<p>電話番号 <input type="tel" name="t1" data-expect="phone" data-want="+81-90-1234-5678"><br>国際番号を含めてご入力ください</p>
+<p>国籍 <input name="c1" data-expect="nationality" data-want="Nepal"><br>英語で国名を入力してください（例：Japan）</p>
+</form></html>

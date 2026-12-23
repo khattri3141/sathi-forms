@@ -1,0 +1,17 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>お申し込み</title>
+<form onsubmit="window.submitted=true;return false"><dl>
+<dt>氏名（全角）</dt><dd><input name="w1" data-expect="fullName" data-want="ＳＨＡＲＭＡ　ＳＩＴＡ　ＤＥＶＩ"></dd>
+<dt>氏名フリガナ（全角カタカナ）</dt><dd><input name="w2" data-expect="fullKana" data-want="シャルマ　シタデヴィ"></dd>
+<dt>氏名カナ（半角カタカナ）</dt><dd><input name="w3" data-expect="fullKana" data-want="ｼｬﾙﾏ ｼﾀﾃﾞｳﾞｨ"></dd>
+<dt>氏名ふりがな（全角ひらがな）</dt><dd><input name="w4" data-expect="fullKana" data-want="しゃるま　したでゔぃ"></dd>
+<dt>姓（ローマ字）</dt><dd><input name="w5" data-expect="lastRomaji" data-want="SHARMA"></dd>
+<dt>名（ローマ字）</dt><dd><input name="w6" data-expect="firstRomaji" data-want="SITA DEVI"></dd>
+<dt>氏名（半角ローマ字）</dt><dd><input name="w7" data-expect="romaji" data-want="SITA DEVI SHARMA"></dd>
+<dt>生年月日（和暦）</dt><dd><select name="w8" data-expect="birth" data-want="平成10年"><option value="">選択</option><option value="1997">平成9年</option><option value="1998">平成10年</option><option value="1999">平成11年</option></select> <select name="w9" data-expect="birth" data-want="4月"><option value="">選択</option><option value="3">3月</option><option value="4">4月</option></select> <select name="w10" data-expect="birth" data-want="2日"><option value="">選択</option><option value="1">1日</option><option value="2">2日</option></select></dd>
+<dt>生年月日（西暦・半角数字8桁）</dt><dd><input name="w11" placeholder="19900101" data-expect="birth" data-want="19980402"></dd>
+<dt>郵便番号（半角数字・ハイフンあり）</dt><dd><input name="w12" data-expect="postal" data-want="273-0005"></dd>
+<dt>市区町村（全角）</dt><dd><input name="w13" data-expect="city" data-want="船橋市"></dd>
+<dt>番地（全角）</dt><dd><input name="w14" data-expect="street" data-want="本町１－２－３"></dd>
+<dt>建物名・部屋番号（全角）</dt><dd><input name="w15" data-expect="building" data-want="サンハイツ２０１"></dd>
+<dt>電話番号（半角数字、ハイフンなし）</dt><dd><input name="w16" data-expect="phone" data-want="09012345678"></dd>
+</dl><button>確認する</button></form></html>
